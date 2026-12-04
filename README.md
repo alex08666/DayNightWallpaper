@@ -4,7 +4,7 @@
 
 ## 安装与使用
 
-在 GitHub Releases 下载 `DayNightWallpaper-0.1.0.apk`（Android 10 及以上）。安装后先导入两张图片，用「测试白天图」「测试夜间图」检查桌面和锁屏，再开启「自动跟随」。回桌面后，可以在系统控制中心手动开关深色模式进行测试，也可以使用系统自带的深色模式定时设置。
+在 [GitHub Releases](https://github.com/alex08666/DayNightWallpaper/releases) 下载 `DayNightWallpaper-0.1.0.apk`（Android 10 及以上）。安装后先导入两张图片，用「测试白天图」「测试夜间图」检查桌面和锁屏，再开启「自动跟随」。回桌面后，可以在系统控制中心手动开关深色模式进行测试，也可以使用系统自带的深色模式定时设置。
 
 ## 测试版说明
 
@@ -14,4 +14,4 @@
 
 ## 构建
 
-源码在 `src/`，清单为 `AndroidManifest.xml`，资源在 `res/`。`build.ps1` 使用 JDK 21、Android SDK Platform 35 和 Build Tools 35.0.1 直接编译 APK。脚本沿用原构建工作区布局：项目目录的上一级需有 `.build/jdk-*`、`.build/android-35/android.jar` 和 `.build/android-15/`（Android Build Tools ZIP 解压目录）。脚本会在工作区 `dist/` 写出本地签名 APK。
+仓库包含 Java 源码、`AndroidManifest.xml` 清单和 `ic_wallpaper.xml` 图标。`build.ps1` 使用 JDK 21、Android SDK Platform 35 和 Build Tools 35.0.1 直接编译 APK。脚本沿用原构建工作区布局：项目目录的上一级需有 `.build/jdk-*`、`.build/android-35/android.jar` 和 `.build/android-15/`（Android Build Tools ZIP 解压目录）。脚本会在工作区 `dist/` 写出本地签名 APK。

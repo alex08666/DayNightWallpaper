@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
-Set-Location (Split-Path -Parent $PSScriptRoot)
+$src = $PSScriptRoot
+Set-Location (Split-Path -Parent $src)
 function Run($exe, [string[]]$argv) {
     & $exe @argv
     if ($LASTEXITCODE -ne 0) { throw "$exe exited with code $LASTEXITCODE" }
@@ -8,13 +9,20 @@ $env:JAVA_HOME = (Get-ChildItem .build -Directory -Filter 'jdk-*' | Select-Objec
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 $android = (Resolve-Path .build/android-35/android.jar).Path
 $tools = (Resolve-Path .build/android-15).Path
-$src = (Resolve-Path wallpaper-app).Path
+$resources = Join-Path $src 'res'
+$sourceDir = Join-Path $src 'src'
+if (-not (Test-Path $resources)) {
+    $resources = (New-Item -ItemType Directory -Force .build/flat-res).FullName
+    New-Item -ItemType Directory -Force "$resources/drawable" | Out-Null
+    Copy-Item "$src/ic_wallpaper.xml" "$resources/drawable/"
+    $sourceDir = $src
+}
 $out = (New-Item -ItemType Directory -Force .build/out).FullName
 $dist = (New-Item -ItemType Directory -Force dist).FullName
 foreach ($dir in 'generated','classes','dex') { New-Item -ItemType Directory -Force "$out/$dir" | Out-Null }
-Run "$tools/aapt2.exe" @('compile','--dir',"$src/res",'-o',"$out/res.zip")
+Run "$tools/aapt2.exe" @('compile','--dir',$resources,'-o',"$out/res.zip")
 Run "$tools/aapt2.exe" @('link','-I',$android,'--manifest',"$src/AndroidManifest.xml",'--java',"$out/generated",'-o',"$out/unsigned.apk", "$out/res.zip")
-$sources = @(Get-ChildItem "$src/src","$out/generated" -Recurse -Filter '*.java' | ForEach-Object FullName)
+$sources = @(Get-ChildItem $sourceDir,"$out/generated" -Recurse -Filter '*.java' | ForEach-Object FullName)
 Run "$env:JAVA_HOME/bin/javac.exe" (@('-encoding','UTF-8','--release','8','-classpath',$android,'-d',"$out/classes") + $sources)
 Run "$env:JAVA_HOME/bin/jar.exe" @('--create','--file',"$out/classes.jar",'-C',"$out/classes",'.')
 Run "$tools/d8.bat" @('--release','--min-api','29','--lib',$android,'--output',"$out/dex","$out/classes.jar")
